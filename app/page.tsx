@@ -1,6 +1,7 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Answers, classify, CONCERN_LABEL, QUESTIONS, SKIN_LABEL } from "@/lib/profile";
+import { trackPixel } from "@/lib/pixel";
 
 type Stage = "inicio" | "quiz" | "captura" | "resultado";
 const PRICE = "R$ 9,90";
@@ -51,6 +52,9 @@ export default function Home() {
   const [loading, setLoading] = useState(false); const [error, setError] = useState("");
   const [pendingAlert, setPendingAlert] = useState<{ title: string; text: string } | null>(null);
   const profile = useMemo(() => classify(answers), [answers]);
+  useEffect(() => {
+    if (stage === "resultado") trackPixel("ViewContent", { value: 9.9, currency: "BRL", content_name: "Minha Rotina Certa" });
+  }, [stage]);
   const q = QUESTIONS[step];
 
   function advance(fromStep: number) {
@@ -71,6 +75,7 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Não foi possível abrir o pagamento."); return; }
       try { localStorage.setItem("mrc-retorno", `/retorno?token=${encodeURIComponent(data.token)}`); } catch {}
+      trackPixel("InitiateCheckout", { value: bump ? 19.8 : 9.9, currency: "BRL", content_name: "Minha Rotina Certa" });
       window.location.href = data.checkoutUrl;
     } catch { setError("Falha de conexão. Tente novamente."); }
     finally { setLoading(false); }

@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { trackPurchaseOnce } from "@/lib/pixel";
 
 function RetornoInner() {
   const params = useSearchParams();
@@ -16,6 +17,7 @@ function RetornoInner() {
         const res = await fetch(`/api/status?token=${encodeURIComponent(token)}&payment_id=${encodeURIComponent(paymentId)}`);
         const data = await res.json().catch(() => ({}));
         if (alive) setStatus(data.status || "confirmando");
+        if (data.status === "approved") trackPurchaseOnce(String(data.paymentId || paymentId), Number(data.amount) || 0);
         if (data.status === "approved") return;
       } catch { if (alive) setStatus("confirmando"); }
       // 5s no começo (Pix aprova em segundos), depois espaça; nunca desiste.
