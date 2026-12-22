@@ -32,3 +32,7 @@
   mudou); link de retorno salvo no navegador + página /recuperar.
   Recuperação do Luis: reabrir a página de retorno da compra (histórico do
   navegador) ou /recuperar no mesmo navegador — libera sem pagar de novo.
+- 22/12/2026: código no GitHub em lgpguga/minha-rotina-certa (main) e
+  projeto Vercel minha-rotina-certa conectado ao repositório; deploy de
+  produção a partir do GitHub READY, variáveis e domínios preservados.
+  Push na main publica automaticamente.
