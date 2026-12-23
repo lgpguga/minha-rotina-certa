@@ -79,7 +79,7 @@ export default function Home() {
     setLoading(true); setError("");
     try {
       const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, answers, bump, consent }) });
+        body: JSON.stringify({ name: name.trim() || "Você", email, answers, bump, consent }) });
       const data = await res.json();
       if (!res.ok) { track("checkout_error"); setError(data.error || "Não foi possível abrir o pagamento."); return; }
       try { localStorage.setItem("mrc-retorno", `/retorno?token=${encodeURIComponent(data.token)}`); } catch {}
@@ -95,10 +95,10 @@ export default function Home() {
         <div className="brand"><i>✦</i> Minha Rotina Certa</div>
         <div className="hero">
           <div>
-            <span className="badge">Quiz gratuito · 2 minutos</span>
-            <h1>Qual rotina combina com a <em>sua pele</em>?</h1>
-            <p className="lead">Responda {QUESTIONS.length} perguntas rápidas e descubra seu tipo de pele
-              provável — e onde sua rotina atual está errando.</p>
+            <span className="badge">Quiz grátis · 1 minuto</span>
+            <h1>Você também <em>passa por isso?</em></h1>
+            <p className="lead">Você se cuida, passa creme, tenta de tudo — mas na foto a pele
+              parece <strong>apagada, áspera e sem viço</strong>? Responda {QUESTIONS.length} perguntas rápidas e descubra o que combina com a sua pele.</p>
           </div>
           <div className="hero-photo">
             <img src={HERO_IMAGE} alt="Mulher cuidando da pele, com a pele limpa, hidratada e luminosa" />
@@ -106,13 +106,23 @@ export default function Home() {
         </div>
         <div className="duo">
           <div className="mini"><span className="tag">Grátis, na tela</span><strong>Modelo resumido</strong>
-            <p>Seu resultado ao final do quiz, sem pagar nada.</p></div>
-          <div className="mini"><span className="tag">Só se você quiser</span><strong>Modelo super completo</strong>
-            <p>PDF personalizado: rotina manhã e noite, calendário e lista de compras.</p></div>
+            <p>Seu tipo de pele provável e 3 erros da sua rotina, ao final do quiz.</p></div>
+          <div className="mini"><span className="tag">PDF personalizado · 28 páginas</span>
+            <strong>Modelo completo — {PRICE}</strong>
+            <p>Rotina manhã e noite, ativo, calendário e lista de compras. Só paga se quiser.</p></div>
         </div>
         <button className="primary" onClick={() => { track("quiz_start"); setStage("quiz"); }}>
-          Quero descobrir minha rotina →
-          <small>Começar o quiz grátis · leva 2 minutos</small></button>
+          Descobrir minha rotina →
+          <small>Começar o quiz grátis · sem cadastro para começar</small></button>
+        <div className="proof">
+          <span className="tag">Exemplo de resultado</span>
+          <strong>Pele mista e sensível — foco em tom irregular</strong>
+          <p><b>Manhã:</b> limpeza suave → hidratante gel-creme → protetor FPS 30+<br />
+            <b>Noite:</b> limpeza → niacinamida 2–5% para começar → hidratante</p>
+          <p className="proof-note">No PDF completo ({PRICE}): calendário de 4 semanas, o que não misturar
+            e lista de compras no seu orçamento. Exemplo ilustrativo — o seu é montado das suas
+            respostas. Sugestão educativa, não é guia médico.</p>
+        </div>
         <div className="trust"><span>Sem cadastro para começar</span><span>Resultado na hora</span><span>Feito para a sua pele</span></div>
         <div className="alert compact" role="note">
           <strong>⚠ Não é um guia médico.</strong>
@@ -147,20 +157,21 @@ export default function Home() {
 
       {stage === "captura" && (<>
         <span className="badge">Quase lá</span>
-        <h2>Para onde enviamos seu resultado?</h2>
-        <label>Seu nome<input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Como podemos te chamar?" /></label>
+        <h2>Seu resultado está pronto</h2>
+        <p className="lead">Informe seu e-mail para ver o modelo resumido grátis e receber o material.</p>
+        <label>Seu nome (opcional)<input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Como podemos te chamar?" /></label>
         <label>Seu e-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" /></label>
         <label className="check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           <span>Aceito receber meu resultado e o material por e-mail e concordo com o uso das minhas respostas
             apenas para gerar minha rotina personalizada (LGPD). Posso pedir a exclusão a qualquer momento.</span></label>
         <MedicalAlert />
-        <button className="primary" disabled={!name || !email.includes("@") || !consent}
+        <button className="primary" disabled={!email.includes("@") || !consent}
           onClick={() => setStage("resultado")}>Ver meu resultado grátis</button>
       </>)}
 
       {stage === "resultado" && (<>
         <span className="badge">Seu resultado parcial</span>
-        <h2>{name.split(" ")[0]}, sua pele provável é {SKIN_LABEL[profile.skinType]}
+        <h2>{name.trim() ? `${name.trim().split(" ")[0]}, sua` : "Sua"} pele provável é {SKIN_LABEL[profile.skinType]}
           {profile.sensitive ? " e sensível" : ""}</h2>
         <div className="card"><strong>3 erros prováveis da sua rotina:</strong>
           <ul>{profile.errors.map((e) => <li key={e}>{e}</li>)}</ul>

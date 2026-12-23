@@ -2,35 +2,30 @@ export type Answers = Record<string, string>;
 
 export interface Question { id: string; title: string; options: { value: string; label: string }[] }
 
+// Quiz curto (10 perguntas): dor + tipo de pele + sensibilidade + protetor +
+// orçamento e as 5 perguntas de segurança médica (idade/menor de 18,
+// gravidez/amamentação, medicamento, alergia, pele ferida) — essas nunca saem.
+// Removidas em 23/12/2026 por fricção: meioDia (redundante com posLavagem),
+// parados, rotinaAtual e passos; classify() usa padrões seguros para elas.
 export const QUESTIONS: Question[] = [
-  { id: "idade", title: "Qual é a sua faixa de idade?", options: [
-    { value: "menor18", label: "Menos de 18 anos" }, { value: "18-24", label: "18 a 24 anos" },
-    { value: "25-34", label: "25 a 34 anos" }, { value: "35-44", label: "35 a 44 anos" }, { value: "45+", label: "45 anos ou mais" }] },
-  { id: "posLavagem", title: "Como seu rosto fica umas 2 horas depois de lavar, sem passar nada?", options: [
-    { value: "seca", label: "Repuxa e fica áspero" }, { value: "normal", label: "Confortável, sem brilho" },
-    { value: "mista", label: "Brilha só na testa, nariz e queixo" }, { value: "oleosa", label: "Brilha no rosto todo" }] },
-  { id: "meioDia", title: "No meio do dia, sua pele costuma…", options: [
-    { value: "seca", label: "Descamar em algum ponto" }, { value: "normal", label: "Ficar normal" },
-    { value: "mista", label: "Ter brilho na zona T" }, { value: "oleosa", label: "Ficar oleosa, com poros visíveis" }] },
-  { id: "sensibilidade", title: "Quando você testa um produto novo, sua pele…", options: [
-    { value: "alta", label: "Arde ou fica vermelha com facilidade" }, { value: "media", label: "Às vezes reage" },
-    { value: "baixa", label: "Raramente reage" }] },
   { id: "incomodo", title: "O que mais te incomoda hoje?", options: [
     { value: "oleosidade", label: "Oleosidade, cravos e poros aparentes" }, { value: "tom", label: "Manchas aparentes e tom irregular" },
     { value: "linhas", label: "Linhas finas e sinais de idade" }, { value: "ressecamento", label: "Ressecamento e repuxamento" },
     { value: "organizar", label: "Não sei, só quero organizar minha rotina" }] },
-  { id: "parados", title: "Quantos produtos de rosto você tem parados ou usa sem saber se servem?", options: [
-    { value: "0", label: "Nenhum" }, { value: "1-2", label: "1 ou 2" }, { value: "3-5", label: "3 a 5" }, { value: "5+", label: "Mais de 5" }] },
-  { id: "rotinaAtual", title: "Hoje, sua rotina é…", options: [
-    { value: "soLavo", label: "Só lavo o rosto" }, { value: "lavoCreme", label: "Lavo e passo um creme" },
-    { value: "semOrdem", label: "Tenho vários passos, mas sem ordem" }, { value: "internet", label: "Uso o que vejo na internet" }] },
+  { id: "posLavagem", title: "Como seu rosto fica umas 2 horas depois de lavar, sem passar nada?", options: [
+    { value: "seca", label: "Repuxa e fica áspero" }, { value: "normal", label: "Confortável, sem brilho" },
+    { value: "mista", label: "Brilha só na testa, nariz e queixo" }, { value: "oleosa", label: "Brilha no rosto todo" }] },
+  { id: "sensibilidade", title: "Quando você testa um produto novo, sua pele…", options: [
+    { value: "alta", label: "Arde ou fica vermelha com facilidade" }, { value: "media", label: "Às vezes reage" },
+    { value: "baixa", label: "Raramente reage" }] },
   { id: "protetor", title: "Você usa protetor solar no rosto…", options: [
     { value: "todoDia", label: "Todo dia" }, { value: "lembro", label: "Só quando lembro" },
     { value: "praia", label: "Só na praia ou piscina" }, { value: "nao", label: "Não uso" }] },
-  { id: "passos", title: "Quantos passos você topa fazer de manhã e à noite, de verdade?", options: [
-    { value: "minimo", label: "O mínimo: 2 ou 3" }, { value: "meio", label: "Um meio-termo: 4" }, { value: "completa", label: "Caprichada: 5 ou mais" }] },
   { id: "orcamento", title: "Quanto você quer gastar por mês com skincare, no total?", options: [
     { value: "50", label: "Até R$ 50" }, { value: "100", label: "Até R$ 100" }, { value: "200", label: "Até R$ 200" }, { value: "200+", label: "Acima de R$ 200" }] },
+  { id: "idade", title: "Qual é a sua faixa de idade?", options: [
+    { value: "menor18", label: "Menos de 18 anos" }, { value: "18-24", label: "18 a 24 anos" },
+    { value: "25-34", label: "25 a 34 anos" }, { value: "35-44", label: "35 a 44 anos" }, { value: "45+", label: "45 anos ou mais" }] },
   { id: "gravidez", title: "Você está grávida, tentando engravidar ou amamentando?", options: [
     { value: "gravida", label: "Grávida" }, { value: "tentando", label: "Tentando engravidar" },
     { value: "amamentando", label: "Amamentando" }, { value: "nao", label: "Não" }, { value: "naoResponder", label: "Prefiro não responder" }] },
