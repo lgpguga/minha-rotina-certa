@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Answers, classify, CONCERN_LABEL, QUESTIONS, SKIN_LABEL } from "@/lib/profile";
 import { trackPixel } from "@/lib/pixel";
 import { track } from "@/lib/track";
+import { HERO_IMAGE } from "@/lib/hero-image";
 
 type Stage = "inicio" | "quiz" | "captura" | "resultado";
 const PRICE = "R$ 9,90";
@@ -100,7 +101,7 @@ export default function Home() {
               provável — e onde sua rotina atual está errando.</p>
           </div>
           <div className="hero-photo">
-            <img src="/hero-pele.jpg" alt="Mulher bonita e viva, com a pele natural e textura real" />
+            <img src={HERO_IMAGE} alt="Mulher cuidando da pele, com a pele limpa, hidratada e luminosa" />
           </div>
         </div>
         <div className="duo">
