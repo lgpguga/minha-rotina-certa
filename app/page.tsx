@@ -91,19 +91,28 @@ export default function Home() {
   return (
     <main>
       {stage === "inicio" && (<>
-        <span className="badge">Quiz gratuito · 2 minutos</span>
-        <h1>Você sabe qual rotina combina com a sua pele?</h1>
-        <p className="lead">Responda {QUESTIONS.length} perguntas rápidas e descubra seu tipo de pele
-          provável e os erros da sua rotina atual.</p>
+        <div className="brand"><i>✦</i> Minha Rotina Certa</div>
+        <div className="hero">
+          <div>
+            <span className="badge">Quiz gratuito · 2 minutos</span>
+            <h1>Qual rotina combina com a <em>sua pele</em>?</h1>
+            <p className="lead">Responda {QUESTIONS.length} perguntas rápidas e descubra seu tipo de pele
+              provável — e onde sua rotina atual está errando.</p>
+          </div>
+          <div className="hero-photo">
+            <img src="/hero-pele.jpg" alt="Mulher bonita e viva, com a pele natural e textura real" />
+          </div>
+        </div>
         <div className="duo">
-          <div className="mini"><strong>Modelo resumido</strong>
-            <p>Seu resultado na tela, no final do quiz. Grátis.</p></div>
-          <div className="mini"><strong>Modelo super completo</strong>
-            <p>PDF personalizado com rotina manhã e noite, calendário e lista de compras.
-              Você só pega se optar por ele no final.</p></div>
+          <div className="mini"><span className="tag">Grátis, na tela</span><strong>Modelo resumido</strong>
+            <p>Seu resultado ao final do quiz, sem pagar nada.</p></div>
+          <div className="mini"><span className="tag">Só se você quiser</span><strong>Modelo super completo</strong>
+            <p>PDF personalizado: rotina manhã e noite, calendário e lista de compras.</p></div>
         </div>
         <button className="primary" onClick={() => { track("quiz_start"); setStage("quiz"); }}>
-          Fazer o quiz grátis</button>
+          Quero descobrir minha rotina →
+          <small>Começar o quiz grátis · leva 2 minutos</small></button>
+        <div className="trust"><span>Sem cadastro para começar</span><span>Resultado na hora</span><span>Feito para a sua pele</span></div>
         <div className="alert compact" role="note">
           <strong>⚠ Não é um guia médico.</strong>
           <p>Sugestão educativa a partir das suas respostas, com cosméticos de venda livre.
