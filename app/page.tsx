@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Answers, classify, CONCERN_LABEL, QUESTIONS, SKIN_LABEL } from "@/lib/profile";
 import { trackPixel } from "@/lib/pixel";
+import { track } from "@/lib/track";
 
 type Stage = "inicio" | "quiz" | "captura" | "resultado";
 const PRICE = "R$ 9,90";
@@ -52,9 +53,12 @@ export default function Home() {
   const [loading, setLoading] = useState(false); const [error, setError] = useState("");
   const [pendingAlert, setPendingAlert] = useState<{ title: string; text: string } | null>(null);
   const profile = useMemo(() => classify(answers), [answers]);
+  useEffect(() => { track("landing_view"); }, []);
   useEffect(() => {
-    if (stage === "resultado") trackPixel("ViewContent", { value: 9.9, currency: "BRL", content_name: "Minha Rotina Certa" });
-  }, [stage]);
+    if (stage === "quiz" && !pendingAlert) track("quiz_step_view", { step: step + 1, total: QUESTIONS.length, question_id: QUESTIONS[step].id });
+    if (stage === "captura") track("capture_view");
+    if (stage === "resultado") { track("result_view"); trackPixel("ViewContent", { value: 9.9, currency: "BRL", content_name: "Minha Rotina Certa" }); }
+  }, [stage, step, pendingAlert]);
   const q = QUESTIONS[step];
 
   function advance(fromStep: number) {
@@ -62,18 +66,21 @@ export default function Home() {
   }
 
   function answer(value: string) {
+    track("quiz_answer", { step: step + 1, total: QUESTIONS.length, question_id: q.id });
     const next = { ...answers, [q.id]: value }; setAnswers(next);
     const alert = riskAlertFor(q.id, value);
-    if (alert) setPendingAlert(alert); else advance(step);
+    if (alert) { track("risk_alert_view", { step: step + 1, question_id: q.id }); setPendingAlert(alert); }
+    else advance(step);
   }
 
   async function checkout() {
+    track("checkout_click", { bump });
     setLoading(true); setError("");
     try {
       const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, answers, bump, consent }) });
       const data = await res.json();
-      if (!res.ok) { setError(data.error || "Não foi possível abrir o pagamento."); return; }
+      if (!res.ok) { track("checkout_error"); setError(data.error || "Não foi possível abrir o pagamento."); return; }
       try { localStorage.setItem("mrc-retorno", `/retorno?token=${encodeURIComponent(data.token)}`); } catch {}
       trackPixel("InitiateCheckout", { value: bump ? 19.8 : 9.9, currency: "BRL", content_name: "Minha Rotina Certa" });
       window.location.href = data.checkoutUrl;
@@ -84,22 +91,25 @@ export default function Home() {
   return (
     <main>
       {stage === "inicio" && (<>
-        <span className="badge">Quiz gratuito de 2 minutos</span>
-        <h1>Sua rotina de skincare personalizada, sem gastar com o produto errado</h1>
-        <p className="lead">Responda {QUESTIONS.length} perguntas e descubra seu tipo de pele provável, os erros da sua
-          rotina atual e o ativo cosmético que combina com o seu perfil. O PDF completo, com rotina manhã e noite,
-          calendário de introdução, lista de compras por orçamento e diário de 30 dias, sai por:</p>
-        <div className="price">{PRICE} <small>pagamento único · Pix ou cartão</small></div>
-        <div className="card"><strong>No PDF personalizado (24 a 28 páginas):</strong>
-          <ul><li>Ativo principal recomendado para o seu perfil, com frequência e cuidados</li>
-          <li>Rotina manhã e noite na ordem certa, com versão mínima para dias corridos</li>
-          <li>Lista de compras inteligente dentro do seu orçamento</li>
-          <li>O que não misturar, calendário semana a semana e diário de 30 dias</li></ul></div>
-        <MedicalAlert />
-        <button className="primary" onClick={() => setStage("quiz")}>Começar o quiz grátis</button>
+        <span className="badge">Quiz gratuito · 2 minutos</span>
+        <h1>Você sabe qual rotina combina com a sua pele?</h1>
+        <p className="lead">Responda {QUESTIONS.length} perguntas rápidas e descubra seu tipo de pele
+          provável e os erros da sua rotina atual.</p>
+        <div className="duo">
+          <div className="mini"><strong>Modelo resumido</strong>
+            <p>Seu resultado na tela, no final do quiz. Grátis.</p></div>
+          <div className="mini"><strong>Modelo super completo</strong>
+            <p>PDF personalizado com rotina manhã e noite, calendário e lista de compras.
+              Você só pega se optar por ele no final.</p></div>
+        </div>
+        <button className="primary" onClick={() => { track("quiz_start"); setStage("quiz"); }}>
+          Fazer o quiz grátis</button>
+        <div className="alert compact" role="note">
+          <strong>⚠ Não é um guia médico.</strong>
+          <p>Sugestão educativa a partir das suas respostas, com cosméticos de venda livre.
+            Alergia, irritação ou qualquer problema de pele: interrompa o uso e consulte um médico.</p>
+        </div>
         <p className="notice">Já pagou e não baixou? <a href="/recuperar">Recuperar meu PDF</a> — não pague de novo.</p>
-        <p className="notice">Responda com sinceridade, inclusive sobre alergias, gravidez e medicamentos:
-          é isso que mantém a sugestão segura para o seu perfil.</p>
       </>)}
 
       {stage === "quiz" && pendingAlert && (<>
@@ -110,7 +120,7 @@ export default function Home() {
           <p>Lembre: este quiz gera uma <strong>sugestão educativa a partir das suas respostas</strong>,
             não um guia médico. Na dúvida, consulte um médico ou dermatologista antes de usar qualquer produto novo.</p>
         </div>
-        <button className="primary" onClick={() => { setPendingAlert(null); advance(step); }}>
+        <button className="primary" onClick={() => { track("risk_alert_continue", { step: step + 1, question_id: q.id }); setPendingAlert(null); advance(step); }}>
           Entendi, continuar o quiz</button>
       </>)}
 
@@ -120,7 +130,7 @@ export default function Home() {
         <h2>{q.title}</h2>
         {q.options.map((o) => (
           <button key={o.value} className="option" onClick={() => answer(o.value)}>{o.label}</button>))}
-        {step > 0 && <button className="option" onClick={() => setStep(step - 1)}>← Voltar</button>}
+        {step > 0 && <button className="option" onClick={() => { track("quiz_back", { step: step + 1, question_id: q.id }); setStep(step - 1); }}>← Voltar</button>}
         <p className="notice">Suas respostas geram uma sugestão educativa de rotina, não um diagnóstico.
           Alergia, irritação ou qualquer problema de pele: interrompa o uso e consulte um médico.</p>
       </>)}
@@ -147,9 +157,9 @@ export default function Home() {
           <p>A categoria de ativo que combina com o seu perfil é <strong>{profile.mainActive}</strong>.
             A frequência, o calendário de introdução e as combinações seguras estão no PDF completo.</p></div>
         <div className="card">
-          <strong>PDF completo Minha Rotina Certa</strong>
+          <strong>Modelo super completo — PDF Minha Rotina Certa</strong>
           <div className="price">{PRICE}</div>
-          <label className="check"><input type="checkbox" checked={bump} onChange={(e) => setBump(e.target.checked)} />
+          <label className="check"><input type="checkbox" checked={bump} onChange={(e) => { track("bump_toggle", { bump: e.target.checked }); setBump(e.target.checked); }} />
             <span>Adicionar o <strong>Guia completo do que não misturar + controle de compras</strong> por mais {PRICE}</span></label>
           <div className="total"><span>Total</span><span>{bump ? "R$ 19,80" : PRICE}</span></div>
         </div>

@@ -31,3 +31,9 @@ ul { line-height: 1.6; padding-left: 20px; }
 .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; margin-top: 12px; }
 a.btn { display: block; text-align: center; background: #d94f68; color: #fff; text-decoration: none;
   border-radius: 14px; padding: 16px; font-weight: 700; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+.mini { background: #fff; border: 1px solid #f0ddd6; border-radius: 16px; padding: 16px; }
+.mini strong { color: #a12c40; }
+.mini p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #3c4654; }
+.alert.compact { font-size: 14px; padding: 12px 14px; }
+@media (max-width: 480px) { h1 { font-size: 30px; } main { padding-top: 18px; } }

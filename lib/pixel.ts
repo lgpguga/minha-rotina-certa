@@ -8,6 +8,10 @@ export function trackPixel(event: string, params?: Record<string, unknown>) {
   try { window.fbq?.("track", event, params); } catch {}
 }
 
+export function trackCustomPixel(event: string, params?: Record<string, unknown>) {
+  try { window.fbq?.("trackCustom", event, params); } catch {}
+}
+
 // Purchase uma única vez por pagamento, mesmo se a página de retorno
 // for recarregada ou reaberta pelo link de recuperação.
 export function trackPurchaseOnce(paymentId: string, value: number) {
